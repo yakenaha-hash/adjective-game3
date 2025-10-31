@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>い形容詞・な形容詞 練習（訳付き）</title>
+  <style>
+    body {
+      font-family: 'Noto Sans JP', sans-serif;
+      background: linear-gradient(to bottom, #eef2ff, #fff);
+      margin: 0;
+      padding: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+    .container {
+      background: white;
+      padding: 24px;
+      border-radius: 24px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+      text-align: center;
+      width: 90%;
+      max-width: 420px;
+    }
+    h1 {
+      font-size: 1.4rem;
+      margin-bottom: 1rem;
+    }
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 20px;
+      font-size: 1rem;
+      color: white;
+      margin: 5px;
+    }
+    .btn-i { background-color: #3b82f6; }
+    .btn-na { background-color: #ec4899; }
+    .btn-reset {
+      background-color: white;
+      color: #333;
+      border: 1px solid #ccc;
+      font-size: 0.8rem;
+      margin-bottom: 10px;
+    }
+    .word {
+      font-size: 2rem;
+      font-weight: bold;
+      margin-bottom: 5px;
+    }
+    .reading {
+      color: #666;
+      font-size: 0.9rem;
+      margin-bottom: 4px;
+    }
+    .translation {
+      color: #999;
+      font-size: 0.8rem;
+      margin-bottom: 12px;
+    }
+    .feedback {
+      font-size: 1rem;
+      font-weight: bold;
+      margin-top: 8px;
+    }
+    .correct { color: #059669; }
+    .wrong { color: #dc2626; }
+    .score {
+      color: #666;
+      font-size: 0.9rem;
+      margin-top: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>い形容詞・な形容詞 練習（訳付き）</h1>
+    <button class="btn-reset" onclick="resetQuiz()">リセット</button>
+    <div id="quiz"></div>
+    <div class="score" id="score"></div>
+  </div>
+
+  <script>
+    const adjectives = [
+      { word: '大きい', reading: 'おおきい', type: 'i', en: 'big', zh: '大' },
+      { word: '小さい', reading: 'ちいさい', type: 'i', en: 'small', zh: '小' },
+      { word: '新しい', reading: 'あたらしい', type: 'i', en: 'new', zh: '新的' },
+      { word: '古い', reading: 'ふるい', type: 'i', en: 'old', zh: '旧的' },
+      { word: '面白い', reading: 'おもしろい', type: 'i', en: 'interesting', zh: '有趣的' },
+      { word: '高い', reading: 'たかい', type: 'i', en: 'tall / expensive', zh: '高的 / 贵的' },
+      { word: '安い', reading: 'やすい', type: 'i', en: 'cheap', zh: '便宜的' },
+      { word: '楽しい', reading: 'たのしい', type: 'i', en: 'fun', zh: '开心的' },
+      { word: 'いい', type: 'i', en: 'good', zh: '好的' },
+      { word: 'おいしい', type: 'i', en: 'delicious', zh: '好吃的' },
+      { word: '難しい', reading: 'むずかしい', type: 'i', en: 'difficult', zh: '难的' },
+      { word: '青い', reading: 'あおい', type: 'i', en: 'blue', zh: '蓝色的' },
+      { word: 'かわいい', reading: 'かわいい', type: 'i', en: 'cute', zh: '可爱的' },
+      { word: '元気', reading: 'げんき', type: 'na', en: 'healthy / lively', zh: '有精神的' },
+      { word: '親切', reading: 'しんせつ', type: 'na', en: 'kind', zh: '亲切的' },
+      { word: '簡単', reading: 'かんたん', type: 'na', en: 'easy', zh: '简单的' },
+      { word: 'きれい', type: 'na', en: 'beautiful / clean', zh: '漂亮的 / 干净的' },
+      { word: 'にぎやか', type: 'na', en: 'lively / bustling', zh: '热闹的' },
+      { word: '静か', reading: 'しずか', type: 'na', en: 'quiet', zh: '安静的' },
+      { word: '便利', reading: 'べんり', type: 'na', en: 'convenient', zh: '方便的' },
+      { word: '有名', reading: 'ゆうめい', type: 'na', en: 'famous', zh: '有名的' },
+      { word: '好き', reading: 'すき', type: 'na', en: 'like / fond of', zh: '喜欢的' },
+      { word: 'きらい', type: 'na', en: 'dislike', zh: '讨厌的' },
+      { word: 'ひま', type: 'na', en: 'free / not busy', zh: '有空的' }
+    ];
+
+    let pool = shuffle(adjectives);
+    let index = 0;
+    let score = 0;
+
+    function shuffle(arr) {
+      return arr.sort(() => Math.random() - 0.5);
+    }
+
+    function renderQuestion() {
+      const quizDiv = document.getElementById('quiz');
+      const scoreDiv = document.getElementById('score');
+
+      if (index >= pool.length) {
+        quizDiv.innerHTML = `<div class='feedback'>終了！正解数：${score} / ${pool.length}</div>`;
+        scoreDiv.innerText = '';
+        return;
+      }
+
+      const item = pool[index];
+      quizDiv.innerHTML = `
+        <div class='word'>${item.word}</div>
+        ${item.reading ? `<div class='reading'>（${item.reading}）</div>` : ''}
+        <div class='translation'>${item.en} / ${item.zh}</div>
+        <button class='btn-i' onclick="checkAnswer('i')">い形容詞</button>
+        <button class='btn-na' onclick="checkAnswer('na')">な形容詞</button>
+        <div id='feedback' class='feedback'></div>
+      `;
+      scoreDiv.innerText = `正解数：${score} / ${pool.length}`;
+    }
+
+    function checkAnswer(choice) {
+      const item = pool[index];
+      const feedbackDiv = document.getElementById('feedback');
+      if (choice === item.type) {
+        feedbackDiv.innerHTML = `<span class='correct'>正解！</span>`;
+        score++;
+      } else {
+        feedbackDiv.innerHTML = `<span class='wrong'>不正解…『${item.word}』は${item.type === 'i' ? 'い形容詞' : 'な形容詞'}です。</span>`;
+      }
+      index++;
+      setTimeout(renderQuestion, 1000);
+    }
+
+    function resetQuiz() {
+      pool = shuffle(adjectives);
+      index = 0;
+      score = 0;
+      renderQuestion();
+    }
+
+    renderQuestion();
+  </script>
+</body>
+</html>
